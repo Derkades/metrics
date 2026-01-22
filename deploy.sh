@@ -1,3 +1,4 @@
 #!/bin/bash
 set -e
-docker buildx build -t derkades/metrics --push .
+podman build -t docker.io/derkades/metrics .
+podman push docker.io/derkades/metrics
