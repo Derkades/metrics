@@ -248,13 +248,11 @@ def submit():
     if row is None:
         cur.execute('INSERT INTO clients (source, uuid, last_update) VALUES (?, ?, ?) RETURNING `id`', (source, uuid, now))
         (client_id,) = cur.fetchone()
-        print(f"Received data for source {source} from id {client_id} address {request.remote_addr} for the first time", flush=True)
     else:
         frequency = conf_inp['frequency_minutes']
         client_id, last_update = row
         minutes_ago = int((now - last_update).total_seconds()) / 60
         if minutes_ago < frequency * 0.9:
-            print(f"Received data for source {source} from id {client_id} address {request.remote_addr}, previously {minutes_ago:.1f} minutes ago (ignored, too quickly)", flush=True)
             return Response(f'Please wait {frequency} minutes in between requests', 429)
         else:
             cur.execute('''
@@ -262,10 +260,6 @@ def submit():
                         SET last_update=?
                         WHERE id=?
                         ''', (now, client_id))
-
-        print(f"Received data for source {source} from id {client_id} address {request.remote_addr}, previously {minutes_ago:.1f} minutes ago", flush=True)
-
-    print(field_values, flush=True)
 
     insert_data = []
 
